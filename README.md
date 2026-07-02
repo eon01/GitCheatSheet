@@ -224,6 +224,8 @@ git commit -m "Resolve merge conflict"
 |---|---|
 | I want to undo my uncommitted edits | `git restore <file>` |
 | I staged a file by mistake | `git restore --staged <file>` |
+| I want to throw away all uncommitted changes | `git restore .` (add `git clean -fd` for untracked files) |
+| I deleted a file and committed, and want it back | `git restore --source=<hash> <file>` |
 | I committed something wrong | `git revert HEAD` |
 | I want to undo my last commit but keep the changes | `git reset --soft HEAD~1` |
 | I think I lost a commit | `git reflog` → find the hash → `git checkout <hash>` |
@@ -233,9 +235,11 @@ git commit -m "Resolve merge conflict"
 | I need to pause my work | `git stash` → do other work → `git stash pop` |
 | I made a typo in my last commit message | `git commit --amend -m "fixed message"` |
 | I forgot to add a file to my last commit | `git add <file>` → `git commit --amend --no-edit` |
-| My branch is behind main | `git rebase main` (before pushing) or `git merge main` (after pushing) |
+| My branch is behind main | `git fetch` then `git rebase origin/main` (before pushing) or `git merge origin/main` (after pushing) |
 | I want to abandon a rebase | `git rebase --abort` |
+| I resolved conflicts mid-rebase or cherry-pick | `git add <file>` → `git rebase --continue` (or `git cherry-pick --continue`) |
 | I'm in detached HEAD | `git switch main` |
+| I made commits in detached HEAD and want to keep them | `git switch -c <new-branch>` (before switching away) |
 | I want to nuke my last commit entirely | `git reset --hard HEAD~1` |
 | I committed on the wrong branch | `git switch <right-branch>` → `git cherry-pick <hash>` → remove it from the wrong branch |
 | I deleted a branch and need it back | `git reflog` → find the hash → `git branch <name> <hash>` |
