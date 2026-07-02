@@ -255,3 +255,10 @@ git commit -m "Resolve merge conflict"
 | Who wrote this line and why | `git blame <file>` → `git show <hash>` |
 | My branch name is wrong | `git branch -m <new-name>` |
 | Phantom diffs from line endings | `git config --global core.autocrlf input` (Linux/macOS) or `true` (Windows) |
+
+--
+
+## More Resources
+
+- Blog post: [How to Fix Common Git Problems](https://faun.dev/co/stories/eon01/how-to-fix-common-git-problems/)
+- Learn Git in a Day - The Visual Guide: [https://faun.dev/sensei/academy/learn-git-in-a-day-fae561-02e121-dfadb8-e2e0a6-4bc/](https://faun.dev/sensei/academy/learn-git-in-a-day-fae561-02e121-dfadb8-e2e0a6-4bc/)
