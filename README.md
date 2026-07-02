@@ -1,4 +1,4 @@
-# Your Git Cheatsheet
+# The Everyday Git Cheat Sheet
 
 This cheatsheet covers the most common Git commands for everyday use. It was originally created for my book [Learn Git in a Day - The Visual Guide](https://faun.dev/sensei/academy/learn-git-in-a-day-fae561-02e121-dfadb8-e2e0a6-4bc/)
 
@@ -44,6 +44,10 @@ This cheatsheet covers the most common Git commands for everyday use. It was ori
 | `git show <hash>` | View a specific commit's message and diff |
 | `git blame <file>` | Show who last changed each line and when |
 | `git blame -L 10,20 <file>` | Blame a specific range of lines |
+| `git log --author="Name"` | Filter history by author |
+| `git log --grep="keyword"` | Search commit messages for a keyword |
+| `git log -p <file>` | Show the full change history of a single file |
+| `git reflog` | List everywhere HEAD has pointed - your safety net for "lost" commits |
 
 ## Undoing Things
 
@@ -55,8 +59,13 @@ This cheatsheet covers the most common Git commands for everyday use. It was ori
 | `git revert <hash>` | Create a new commit that reverses a specific older commit |
 | `git commit --amend -m "new message"` | Replace the last commit's message |
 | `git commit --amend --no-edit` | Add forgotten staged files to the last commit |
+| `git reset --soft HEAD~1` | Undo the last commit, keep changes staged |
+| `git reset HEAD~1` | Undo the last commit, keep changes unstaged (default `--mixed`) |
+| `git reset --hard HEAD~1` | Undo the last commit and discard its changes entirely |
+| `git clean -n` | Preview which untracked files would be deleted |
+| `git clean -fd` | Delete untracked files and directories |
 
-> **Warning:** `git restore` permanently discards changes. `git commit --amend` rewrites history - only use it before pushing.
+> **Warning:** `git restore`, `git reset --hard`, and `git clean -fd` permanently discard changes. `git commit --amend` and `git reset` rewrite history - only use them before pushing.
 
 ## Stashing
 
@@ -79,7 +88,9 @@ This cheatsheet covers the most common Git commands for everyday use. It was ori
 | `git branch -D <name>` | Force-delete a branch (even if unmerged) |
 | `git branch --merged` | List branches already merged into the current one |
 
-## Remotes
+> **Note:** `git switch` and `git restore` were introduced in Git 2.23 (2019) to split the old `git checkout` into clearer commands. On older versions, use `git checkout <name>` / `git checkout -b <name>` instead.
+
+# Remotes
 
 | Command | What It Does |
 |---|---|
@@ -98,11 +109,22 @@ This cheatsheet covers the most common Git commands for everyday use. It was ori
 | Command | What It Does |
 |---|---|
 | `git rebase main` | Replay your branch's commits on top of main |
+| `git rebase -i HEAD~<n>` | Interactively reword, squash, drop, or reorder the last *n* commits |
 | `git rebase --continue` | Continue after resolving a conflict |
 | `git rebase --abort` | Cancel the rebase and restore the original state |
 | `git config --global pull.rebase true` | Make rebase the default for every pull |
 
 > **The rule:** rebase before you push, merge after you push. Never rebase commits others have already pulled.
+
+## Cherry-Pick
+
+| Command | What It Does |
+|---|---|
+| `git cherry-pick <hash>` | Apply a single commit from another branch onto the current one |
+| `git cherry-pick <hash1> <hash2>` | Apply several specific commits |
+| `git cherry-pick <hash1>..<hash2>` | Apply a range of commits |
+| `git cherry-pick --continue` | Continue after resolving a conflict |
+| `git cherry-pick --abort` | Cancel and restore the original state |
 
 ## Tags
 
@@ -124,14 +146,23 @@ This cheatsheet covers the most common Git commands for everyday use. It was ori
 
 A `.gitignore` file tells Git which files to skip. Common entries for Python:
 
-```bash
+```gitignore
 # example .gitignore for Python projects
-__pycache__/        # Compiled bytecode
-*.pyc               # Individual compiled files
-venv/               # Virtual environment
-.env                # Secrets and API keys
-.vscode/            # Editor settings
-.idea/              # Editor settings
+# Note: comments must be on their own line; Git does not support inline comments.
+
+# Compiled bytecode
+__pycache__/
+*.pyc
+
+# Virtual environment
+venv/
+
+# Secrets and API keys
+.env
+
+# Editor settings
+.vscode/
+.idea/
 ```
 
 | Pattern | Matches |
@@ -153,8 +184,8 @@ venv/               # Virtual environment
 | Command | What It Does |
 |---|---|
 | `ssh-keygen -t ed25519 -C "you@example.com"` | Generate a new SSH key pair |
-| `cat ~/.ssh/id_ed25519.pub` | Display your public key (copy this to your server) |
-| `ssh -T git@gitlab.com` | Test the SSH connection |
+| `cat ~/.ssh/id_ed25519.pub` | Display your public key (add it to your GitHub/GitLab account under Settings → SSH keys) |
+| `ssh -T git@github.com` | Test the SSH connection |
 
 ## Aliases
 
@@ -172,11 +203,10 @@ To list all aliases: `git config --global --get-regexp alias`
 
 When two branches change the same lines, Git marks the conflict in the file:
 
-```
+```text
 <<<<<<< HEAD
 your version of the code
 =======
-
 the other branch's version
 >>>>>>> feature/branch
 ```
@@ -195,9 +225,29 @@ git commit -m "Resolve merge conflict"
 | I want to undo my uncommitted edits | `git restore <file>` |
 | I staged a file by mistake | `git restore --staged <file>` |
 | I committed something wrong | `git revert HEAD` |
+| I want to undo my last commit but keep the changes | `git reset --soft HEAD~1` |
+| I think I lost a commit | `git reflog` → find the hash → `git checkout <hash>` |
+| I want one commit from another branch | `git cherry-pick <hash>` |
+| I have messy untracked files to clear out | `git clean -n` (preview) → `git clean -fd` |
+| I want to clean up my commits before pushing | `git rebase -i HEAD~<n>` |
 | I need to pause my work | `git stash` → do other work → `git stash pop` |
 | I made a typo in my last commit message | `git commit --amend -m "fixed message"` |
 | I forgot to add a file to my last commit | `git add <file>` → `git commit --amend --no-edit` |
 | My branch is behind main | `git rebase main` (before pushing) or `git merge main` (after pushing) |
 | I want to abandon a rebase | `git rebase --abort` |
 | I'm in detached HEAD | `git switch main` |
+| I want to nuke my last commit entirely | `git reset --hard HEAD~1` |
+| I committed on the wrong branch | `git switch <right-branch>` → `git cherry-pick <hash>` → remove it from the wrong branch |
+| I deleted a branch and need it back | `git reflog` → find the hash → `git branch <name> <hash>` |
+| I hard-reset and lost commits | `git reflog` → find the hash → `git reset --hard <hash>` |
+| A merge went sideways | `git merge --abort` |
+| My pull created a mess | `git reset --hard ORIG_HEAD` |
+| I rewrote pushed history and need to push | `git push --force-with-lease` (never bare `--force`) |
+| Git keeps tracking a file that's in `.gitignore` | `git rm --cached <file>` → commit |
+| I committed a secret | Rotate the secret first → rewrite history with `git filter-repo` |
+| I want to undo a merge commit | `git revert -m 1 <merge-hash>` |
+| I stashed something and lost it | `git stash list` → `git stash apply stash@{n}` |
+| I need to find which commit broke things | `git bisect start` → `git bisect bad` → `git bisect good <hash>` |
+| Who wrote this line and why | `git blame <file>` → `git show <hash>` |
+| My branch name is wrong | `git branch -m <new-name>` |
+| Phantom diffs from line endings | `git config --global core.autocrlf input` (Linux/macOS) or `true` (Windows) |
